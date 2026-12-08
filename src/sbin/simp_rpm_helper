@@ -158,10 +158,8 @@ class SimpRpmHelper
   }.freeze
 
   def initialize
-    # simp-adapter RPM requires 'git' and 'rsync' to ensure these commands
-    # are availables in el < 8, but, due to nuances with dnf, only recommends
-    # 'git' and 'rsync' otherwise. So, we have to verify the commands are
-    # available.
+    # The simp-adapter RPM requires git-core and rsync, but this script can
+    # also be run outside of an RPM install, so verify the commands exist.
     @git = Facter::Core::Execution.which('git')
     raise("#{PROGRAM_NAME} cannot locate 'git' executable") if @git.nil?
 

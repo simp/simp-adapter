@@ -43,7 +43,7 @@ end
 
 Summary: SIMP Adapter
 Name: simp-adapter
-Version: 2.3.0
+Version: 2.3.1
 Release: %{lua: print(package_release)}%{?dist}
 License: Apache-2.0
 Group: Applications/System
@@ -53,14 +53,12 @@ Buildarch: noarch
 
 Prefix: %{_sysconfdir}/simp
 
-# simp_rpm_helper uses git and rsync.
-#
-# dnf will, by default, also remove the packages for these executables when
-# the simp-adapter is uninstalled, if they are not required by any other
-# packages.  So, use weak dependencies known to the package manager.
-# See rpm.org/user_doc/dependencies.html.
-Recommends: git
-Recommends: rsync
+# simp_rpm_helper runs git and rsync from the scriptlets of every SIMP module
+# RPM, and fails the module's install without them.  Hard requirements make
+# sure they are installed, and installed before simp-adapter in the same
+# transaction, even when weak dependencies are disabled.
+Requires: git-core
+Requires: rsync
 Recommends: (openvox-agent >= 8 or puppet-agent >= 7.20.0)
 
 # %postun uses /opt/puppetlabs/puppet/bin/ruby
@@ -134,6 +132,11 @@ if [ -f "/etc/simp/adapter_config.yaml.rpmsave" ]; then
 fi
 
 %changelog
+* Tue Dec 08 2026 Steven Pritchard <steve@sicura.us> - 2.3.1
+- Require git-core and rsync instead of recommending them.  simp_rpm_helper
+  needs both, so with weak dependencies disabled every SIMP module RPM
+  failed to install.
+
 * Tue Aug 25 2026 Steven Pritchard <steve@sicura.us> - 2.3.0
 - Support OpenVox
   - Accept openvox-agent as an alternative to puppet-agent, using RPM
